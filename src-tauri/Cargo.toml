@@ -1,6 +1,6 @@
 [package]
 name = "leitor-markdown"
-version = "2.0.0"
+version = "2.0.0-beta.1"
 description = "Leitor de arquivos Markdown para Mac e Windows"
 license = "MIT"
 edition = "2021"
