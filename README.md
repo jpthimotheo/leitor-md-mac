@@ -1,117 +1,124 @@
 # Leitor Markdown
 
-Aplicativo nativo para macOS que abre e lê arquivos Markdown (`.md`), com um visual inspirado no painel de arquivos do Claude.
+Aplicativo para **Mac e Windows** que abre e lê arquivos Markdown (`.md`), com um visual inspirado no painel de arquivos do Claude.
 
-É leve (cerca de 150 KB), escrito em Swift com AppKit e WebKit, e não depende de nenhuma biblioteca externa nem de internet.
+Feito em Rust com [Tauri](https://tauri.app): a janela usa o navegador que já vem no sistema (WebKit no Mac, Edge WebView2 no Windows), então o app é pequeno (cerca de 6 MB para baixar) e abre rápido.
 
 ## Recursos
 
-- **Sumário na lateral**: um tracinho para cada título do documento, com a seção atual destacada em azul. Ao passar o mouse aparece a lista de títulos, e clicar leva até a seção.
-- **Prévia e código-fonte**: alterne entre o texto formatado e o Markdown puro (com número de linha) pelos botões no canto superior direito, ou com `Cmd+1` e `Cmd+2`.
-- **Copiar o arquivo**: o botão de dois quadrados copia o Markdown inteiro (`Shift+Cmd+C`).
-- **Caminho no topo**: mostra `pasta / subpasta / arquivo.md`. Clicar numa pasta abre ela no Finder.
-- **Busca no texto**: procura enquanto você digita, marca todas as ocorrências e mostra "2 de 5". `Enter` ou `Cmd+G` vai para a próxima, `Shift+Enter` ou `Shift+Cmd+G` volta.
-- **Blocos de código** com cores por linguagem (Python, JavaScript, Swift, SQL, JSON, HTML, shell e outras) e botão "Copiar".
-- **Atualização automática**: se o arquivo for alterado em outro programa, o documento é recarregado sem perder o ponto da leitura.
-- **Tema claro e escuro**, seguindo a configuração do Mac.
-- Zoom (`Cmd +`, `Cmd -`, `Cmd 0`), impressão e PDF (`Cmd+P`), abas e várias janelas.
-- Links da web abrem no navegador; links para outros `.md` abrem no próprio app.
+- **Salvar como PDF**: gera o PDF direto, já paginado em A4, sem passar pela janela de impressão (`Ctrl+Shift+S` / `Cmd+Shift+S`).
+- **Sumário na lateral**: um tracinho para cada título, com a seção atual destacada em azul. Ao passar o mouse aparece a lista de títulos, e clicar leva até a seção.
+- **Prévia e código-fonte**: alterne entre o texto formatado e o Markdown puro, com número de linha (`Ctrl+1` e `Ctrl+2`).
+- **Copiar o arquivo**: copia o Markdown inteiro (`Ctrl+Shift+C`).
+- **Caminho no topo**: mostra `pasta / subpasta / arquivo.md`. Clicar numa pasta abre ela no Finder ou no Explorador de Arquivos.
+- **Busca no texto**: procura enquanto você digita, marca todas as ocorrências e mostra "2 de 5". `Enter` vai para a próxima, `Shift+Enter` volta.
+- **Blocos de código** com cores por linguagem e botão "Copiar".
+- **Atualização automática do documento**: se o arquivo for alterado em outro programa, ele recarrega sozinho.
+- **Arraste e solte**: arraste um `.md` para a janela para abrir.
+- Tema claro e escuro, zoom (`Ctrl +`, `Ctrl -`, `Ctrl 0`), impressão, várias janelas.
+
+No Mac, os atalhos usam `Cmd` no lugar de `Ctrl`.
 
 ### Markdown suportado
 
-Títulos (`#` e sublinhados), negrito, itálico, tachado, `==marcado==`, código inline e em bloco, citações, listas aninhadas, listas numeradas, listas de tarefas (`- [x]`), tabelas com alinhamento, linhas horizontais, links, imagens (inclusive com caminho relativo), URLs soltas, HTML embutido e front matter YAML.
-
-## Requisitos
-
-- Mac com chip Apple (M1 ou mais novo)
-- macOS 13 (Ventura) ou mais recente
+Títulos, negrito, itálico, tachado, código inline e em bloco, citações, listas aninhadas e numeradas, listas de tarefas (`- [x]`), tabelas com alinhamento, notas de rodapé, linhas horizontais, links, imagens (inclusive com caminho relativo), URLs soltas, HTML básico e front matter YAML.
 
 ## Instalação
 
-1. Baixe o `Leitor Markdown.zip` da [última versão](https://github.com/jpthimotheo/leitor-md-mac/releases/latest) e descompacte.
-2. Arraste o `Leitor Markdown.app` para a pasta **Aplicativos**.
-3. Na primeira vez, o macOS vai avisar que não pôde verificar o app, porque ele não é assinado com uma conta de desenvolvedor da Apple. Para liberar:
-   - tente abrir o app uma vez e clique em "Concluído" no aviso;
-   - vá em **Ajustes do Sistema > Privacidade e Segurança**, role até o fim e clique em **"Abrir Mesmo Assim"**;
-   - confirme com a senha do Mac.
+Baixe a [última versão](https://github.com/jpthimotheo/leitor-md-mac/releases/latest).
 
-   Isso só é preciso na primeira abertura.
+### Mac
 
-Se o macOS disser que o app "está danificado", rode no Terminal:
+1. Baixe o arquivo `Leitor.Markdown_..._universal.dmg` e abra.
+2. Na janela que aparece, **arraste o Leitor Markdown para a pasta Aplicativos**.
+3. Abra o app pela pasta Aplicativos. Na primeira vez, o macOS avisa que não pôde verificar o app, porque ele não é assinado com uma conta de desenvolvedor da Apple. Para liberar:
+   - clique em "Concluído" no aviso;
+   - vá em **Ajustes do Sistema > Privacidade e Segurança**, role até o fim e clique em **"Abrir Mesmo Assim"**.
 
-```bash
-xattr -dr com.apple.quarantine "/Applications/Leitor Markdown.app"
-```
+   Isso só é preciso na primeira abertura. Funciona em Mac com chip Apple e com processador Intel (macOS 11 ou mais recente).
 
-## Atualizações
+### Windows
 
-O app se atualiza sozinho. Ao abrir, ele consulta a última versão publicada neste repositório e, se houver uma mais nova, mostra as novidades com as opções **Atualizar Agora**, **Depois** ou **Pular Esta Versão**. Ao atualizar, ele baixa a versão nova, confere o pacote, troca o app e reabre com os mesmos arquivos.
+1. Baixe o arquivo `Leitor.Markdown_..._x64-setup.exe` e execute.
+2. Se aparecer "O Windows protegeu o computador", clique em **Mais informações > Executar assim mesmo**. O aviso aparece porque o instalador não tem certificado pago da Microsoft.
+3. Siga o instalador. Ele não pede senha de administrador.
 
-No menu **Leitor Markdown** ficam as opções **Procurar Atualizações…** e **Procurar Atualizações Automaticamente** (para desligar a consulta ao abrir).
-
-A atualização automática existe a partir da versão 1.1. Quem tem a 1.0 precisa baixar a versão nova uma vez, manualmente.
+Funciona no Windows 10 e 11.
 
 ### Deixar como padrão para arquivos .md
 
-No Finder, clique com o botão direito em qualquer arquivo `.md` > **Obter Informações** > em "Abrir com", escolha **Leitor Markdown** > **Alterar Tudo…**.
+- **Mac**: botão direito num `.md` > **Obter Informações** > em "Abrir com", escolha **Leitor Markdown** > **Alterar Tudo…**.
+- **Windows**: botão direito num `.md` > **Abrir com** > **Escolher outro aplicativo** > **Leitor Markdown** > marque "Sempre usar este aplicativo".
+
+## Atualizações
+
+O app se atualiza sozinho. Ao abrir, ele consulta a última versão publicada neste repositório e, se houver uma mais nova, mostra as novidades com as opções **Atualizar Agora**, **Depois** ou **Pular Esta Versão**. As atualizações são assinadas digitalmente: o app só instala uma versão nova se a assinatura bater com a chave pública que vem dentro dele.
+
+Também dá para procurar manualmente em **Ajuda > Procurar Atualizações…**.
+
+**Vindo da versão 1.x (Swift, só Mac)?** Ela também se atualiza sozinha para a 2.0: a Release inclui um `.zip` no formato que a 1.x entende.
+
+## Converter para PDF pela linha de comando
+
+```bash
+"/Applications/Leitor Markdown.app/Contents/MacOS/leitor-markdown" --pdf saida.pdf entrada.md
+```
+
+No Windows, use o `leitor-markdown.exe` da pasta de instalação com os mesmos argumentos.
 
 ## Como compilar
 
-É preciso ter o Xcode, ou as Command Line Tools, instalado.
+Requisitos: [Rust](https://rustup.rs) e o Tauri CLI (`cargo install tauri-cli --version "^2"`). No Mac, as Command Line Tools do Xcode; no Windows, o Visual Studio Build Tools com "Desenvolvimento para desktop com C++".
 
 ```bash
-./build.sh
+cd src-tauri
+cargo tauri dev                 # abre o app em modo de desenvolvimento
+cargo test --lib                # testes do conversor de Markdown
+cargo tauri build --bundles app,dmg --config '{"bundle":{"createUpdaterArtifacts":false}}'
 ```
 
-O script gera o ícone, compila, assina localmente (assinatura ad-hoc) e instala em `~/Applications/Leitor Markdown.app`. Para só gerar o app em `build/`, sem instalar:
-
-```bash
-./build.sh --sem-instalar
-```
-
-Para gerar o `.zip` de distribuição:
-
-```bash
-ditto -c -k --sequesterRsrc --keepParent "build/Leitor Markdown.app" "Leitor Markdown.zip"
-```
+No Mac, para gerar o app universal (chip Apple e Intel), instale os dois alvos (`rustup target add aarch64-apple-darwin x86_64-apple-darwin`) e use `--target universal-apple-darwin`.
 
 ## Publicar uma versão nova
 
-Com as mudanças prontas, rode:
-
 ```bash
-./publicar.sh 1.2 "O que mudou nesta versão"
+./publicar.sh 2.1.0 "O que mudou nesta versão"
 ```
 
-O script atualiza o número da versão, faz o commit, cria a tag `v1.2` e envia ao GitHub. O GitHub Actions ([release.yml](.github/workflows/release.yml)) compila o app num Mac da nuvem e publica a Release com o `.zip`. O texto entre aspas aparece como "Novidades" no aviso de atualização dos usuários.
+O script atualiza o número da versão, faz o commit, cria a tag `v2.1.0` e envia ao GitHub. O workflow [Publicar versão](.github/workflows/release.yml) compila no Mac e no Windows e publica a Release com:
 
-O andamento fica na aba [Actions](https://github.com/jpthimotheo/leitor-md-mac/actions). Leva poucos minutos.
+| Arquivo | Para quê |
+|---|---|
+| `*_universal.dmg` | Instalação no Mac |
+| `*_x64-setup.exe` | Instalação no Windows |
+| `*.app.tar.gz`, `*.sig`, `latest.json` | Atualização automática |
+| `Leitor-Markdown-mac.zip` | Atualização de quem ainda está na 1.x |
+
+O texto entre aspas aparece como "Novidades" no aviso de atualização.
+
+A cada envio de código, o workflow [Verificar](.github/workflows/verificar.yml) roda os testes e compila nos dois sistemas, sem publicar nada. O instalador fica em **Actions > (execução) > Artifacts** por 14 dias, para testar antes de lançar.
+
+### Chave das atualizações
+
+As atualizações são assinadas com uma chave privada que fica **fora do repositório** (no Mac de quem publica, em `~/.tauri/leitor-markdown.key`) e nos *secrets* do GitHub `TAURI_SIGNING_PRIVATE_KEY` e `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Se essa chave for perdida, os apps já instalados não aceitam mais atualizações e precisam ser reinstalados manualmente. Guarde uma cópia em lugar seguro.
 
 ## Estrutura
 
-| Arquivo | O que faz |
+| Caminho | O que faz |
 |---|---|
-| `Sources/main.swift` | Janela, barra de ferramentas, menus, busca, abertura de arquivos e links |
-| `Sources/Markdown.swift` | Conversor de Markdown para HTML, feito do zero |
-| `Sources/Updater.swift` | Procura versões novas no GitHub e instala a atualização |
-| `Sources/Style.swift` | Visual (CSS), sumário lateral, cores do código, botão Copiar e busca |
-| `Tools/GerarIcone.swift` | Desenha o ícone do app |
-| `Info.plist` | Nome do app e associação com arquivos `.md` |
-| `build.sh` | Compila e instala |
-| `publicar.sh` | Publica uma versão nova (commit, tag e envio) |
-| `.github/workflows/release.yml` | Compila e cria a Release quando chega uma tag `v*` |
+| `src-tauri/src/lib.rs` | Janelas, menus, abrir arquivos e links, observar mudanças, atualizações |
+| `src-tauri/src/markdown.rs` | Markdown para HTML e limpeza do HTML (com testes) |
+| `src-tauri/src/pdf.rs` | Salvar como PDF no Mac e no Windows |
+| `src-tauri/tauri.conf.json` | Nome, ícones, associação com `.md`, DMG, instalador, atualizador |
+| `ui/` | Tela: `index.html`, `app.css`, `app.js` (sumário, busca, cores no código) |
+| `tools/` | Geradores do ícone e do fundo do DMG (Swift, só Mac) |
+| `publicar.sh` | Publica uma versão nova |
 
 ## Privacidade e segurança
 
-- O app só **lê** os arquivos: não tem opção de salvar e nunca altera o que abre.
-- A única conexão com a internet é a consulta de atualizações à API pública do GitHub (`api.github.com`) e o download da versão nova. Nenhum dado seu ou dos seus arquivos é enviado. Dá para desligar em **Procurar Atualizações Automaticamente**.
-- O JavaScript que estiver dentro de um arquivo Markdown **não é executado**. Os recursos interativos (sumário, busca, botão Copiar) rodam num ambiente separado do WebKit, isolado do conteúdo do arquivo.
-
-## Limitações
-
-- Funciona só em Macs com chip Apple. Para Mac Intel, seria preciso compilar uma versão universal.
-- Não tem fórmulas matemáticas (LaTeX) nem diagramas (Mermaid).
-- As fontes do Claude são proprietárias, então o app usa as fontes do próprio macOS. O visual é parecido, mas não idêntico.
+- O app só **lê** os arquivos: não tem opção de salvar o Markdown e nunca altera o que abre.
+- O HTML gerado a partir do Markdown passa por uma limpeza que remove scripts e atributos perigosos, e a janela tem uma política de segurança (CSP) que bloqueia scripts que não sejam do próprio app. Um `.md` malicioso não consegue rodar código.
+- A única conexão com a internet é a consulta de atualizações ao GitHub e o download da versão nova. Nenhum dado seu ou dos seus arquivos é enviado. Imagens da internet citadas no documento também são carregadas.
 
 ## Licença
 
