@@ -1,0 +1,48 @@
+# Compila e testa no Mac e no Windows a cada envio, sem publicar nada.
+# O instalador gerado fica disponível em Actions > (execução) > Artifacts, para testar antes de lançar.
+name: Verificar
+
+on:
+  push:
+    branches: ["main", "v2"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verificar:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - plataforma: macos-15
+            pacotes: app,dmg
+          - plataforma: windows-latest
+            pacotes: nsis
+    runs-on: ${{ matrix.plataforma }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Testes
+        working-directory: src-tauri
+        run: cargo test --lib
+
+      - name: Instalar o Tauri CLI
+        run: npm install -g @tauri-apps/cli@^2
+
+      - name: Compilar (sem arquivos de atualização)
+        working-directory: src-tauri
+        shell: bash
+        run: tauri build --bundles ${{ matrix.pacotes }} --config '{"bundle":{"createUpdaterArtifacts":false}}'
+
+      - name: Guardar o instalador
+        uses: actions/upload-artifact@v4
+        with:
+          name: leitor-markdown-${{ runner.os }}
+          path: |
+            src-tauri/target/release/bundle/dmg/*.dmg
+            src-tauri/target/release/bundle/nsis/*.exe
+          retention-days: 14
