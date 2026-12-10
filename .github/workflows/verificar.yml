@@ -1,10 +1,10 @@
-# Compila e testa no Mac e no Windows a cada envio, sem publicar nada.
+# Compila e testa no Mac e no Windows, sem publicar nada.
+# Roda em pull requests e quando disparado à mão (Actions > Verificar > Run workflow).
+# Não roda a cada envio ao main: a publicação de versão já compila tudo, e duas filas de Mac ao mesmo tempo só atrasam.
 # O instalador gerado fica disponível em Actions > (execução) > Artifacts, para testar antes de lançar.
 name: Verificar
 
 on:
-  push:
-    branches: ["main", "v2"]
   pull_request:
   workflow_dispatch:
 
