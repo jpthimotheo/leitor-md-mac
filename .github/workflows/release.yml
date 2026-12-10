@@ -1,5 +1,5 @@
-# Ao enviar uma tag de versão (ex.: v1.2), compila o app e publica a Release com o .zip.
-# Os apps já instalados encontram essa Release e oferecem a atualização.
+# Ao enviar uma tag de versão (ex.: v2.1.0), compila o app para Mac e Windows e publica a Release.
+# Os apps instalados encontram a Release (latest.json) e oferecem a atualização.
 name: Publicar versão
 
 on:
@@ -11,34 +11,81 @@ permissions:
   contents: write
 
 jobs:
-  release:
-    runs-on: macos-15
+  criar-release:
+    runs-on: ubuntu-latest
+    outputs:
+      id: ${{ steps.criar.outputs.id }}
     steps:
       - uses: actions/checkout@v4
-
-      - name: Ajustar número da versão
-        run: |
-          VERSAO="${GITHUB_REF_NAME#v}"
-          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSAO" Info.plist
-          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $GITHUB_RUN_NUMBER" Info.plist
-          echo "VERSAO=$VERSAO" >> "$GITHUB_ENV"
-
-      - name: Compilar
-        run: ./build.sh --sem-instalar
-
-      - name: Gerar o .zip
-        run: ditto -c -k --sequesterRsrc --keepParent "build/Leitor Markdown.app" "Leitor Markdown.zip"
-
-      - name: Publicar a Release
+      - name: Criar a Release com as notas da tag
+        id: criar
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
           NOTAS="$(git tag -l --format='%(contents)' "$GITHUB_REF_NAME")"
-          if [ -n "$NOTAS" ]; then
-            gh release create "$GITHUB_REF_NAME" "Leitor Markdown.zip" \
-              --title "Leitor Markdown $VERSAO" --notes "$NOTAS"
-          else
-            gh release create "$GITHUB_REF_NAME" "Leitor Markdown.zip" \
-              --title "Leitor Markdown $VERSAO" --generate-notes
-          fi
+          [ -z "$NOTAS" ] && NOTAS="Leitor Markdown ${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" --title "Leitor Markdown ${GITHUB_REF_NAME#v}" --notes "$NOTAS"
+          echo "id=$(gh release view "$GITHUB_REF_NAME" --json databaseId -q .databaseId)" >> "$GITHUB_OUTPUT"
+
+  compilar:
+    needs: criar-release
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - plataforma: macos-15
+            args: --target universal-apple-darwin
+            alvos: aarch64-apple-darwin,x86_64-apple-darwin
+          - plataforma: windows-latest
+            args: ""
+            alvos: ""
+    runs-on: ${{ matrix.plataforma }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.alvos }}
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Ajustar número da versão
+        shell: bash
+        run: |
+          VERSAO="${GITHUB_REF_NAME#v}"
+          python3 - "$VERSAO" <<'EOF'
+          import json, re, sys
+          v = sys.argv[1]
+          p = "src-tauri/tauri.conf.json"
+          c = json.load(open(p, encoding="utf-8"))
+          c["version"] = v
+          open(p, "w", encoding="utf-8").write(json.dumps(c, indent=2, ensure_ascii=False) + "\n")
+          p = "src-tauri/Cargo.toml"
+          s = open(p, encoding="utf-8").read()
+          s = re.sub(r'(?m)^version = ".*"$', f'version = "{v}"', s, count=1)
+          open(p, "w", encoding="utf-8").write(s)
+          EOF
+
+      - name: Compilar e enviar para a Release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          releaseId: ${{ needs.criar-release.outputs.id }}
+          args: ${{ matrix.args }}
+
+      # Quem ainda usa a versão 1.x (Swift) se atualiza por um .zip com o .app dentro.
+      - name: Enviar .zip compatível com a versão 1.x
+        if: runner.os == 'macOS'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APP="src-tauri/target/universal-apple-darwin/release/bundle/macos/Leitor Markdown.app"
+          codesign --verify --deep --strict "$APP"
+          ditto -c -k --sequesterRsrc --keepParent "$APP" Leitor-Markdown-mac.zip
+          gh release upload "$GITHUB_REF_NAME" Leitor-Markdown-mac.zip --clobber
