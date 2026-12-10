@@ -1,6 +1,20 @@
-# Leitor Markdown
+<p align="center">
+  <img src="docs/logo.png" width="128" alt="Logo do Leitor Markdown">
+</p>
 
-Aplicativo para **Mac e Windows** que abre e lê arquivos Markdown (`.md`), com um visual inspirado no painel de arquivos do Claude.
+<h1 align="center">Leitor Markdown</h1>
+
+<p align="center">
+  Aplicativo para <b>Mac e Windows</b> que abre e lê arquivos Markdown (<code>.md</code>), com um visual inspirado no painel de arquivos do Claude.
+</p>
+
+<p align="center">
+  <a href="https://github.com/jpthimotheo/leitor-md-mac/releases/latest"><b>Baixar a última versão</b></a>
+</p>
+
+<p align="center">
+  <img src="docs/previa-escuro.png" alt="Documento aberto no Leitor Markdown, tema escuro">
+</p>
 
 Feito em Rust com [Tauri](https://tauri.app): a janela usa o navegador que já vem no sistema (WebKit no Mac, Edge WebView2 no Windows), então o app é pequeno (cerca de 6 MB para baixar) e abre rápido.
 
@@ -18,6 +32,16 @@ Feito em Rust com [Tauri](https://tauri.app): a janela usa o navegador que já v
 - Tema claro e escuro, zoom (`Ctrl +`, `Ctrl -`, `Ctrl 0`), impressão, várias janelas.
 
 No Mac, os atalhos usam `Cmd` no lugar de `Ctrl`.
+
+### Telas
+
+| Sumário na lateral | Busca no texto |
+|---|---|
+| ![Lista de títulos aberta ao passar o mouse no sumário](docs/sumario-claro.png) | ![Busca marcando as ocorrências de "serra", com contador 2 de 3](docs/busca-claro.png) |
+
+| Código-fonte com número de linha |
+|---|
+| ![Markdown puro com cores e número de linha, tema escuro](docs/codigo-fonte-escuro.png) |
 
 ### Markdown suportado
 
@@ -112,6 +136,7 @@ As atualizações são assinadas com uma chave privada que fica **fora do reposi
 | `src-tauri/tauri.conf.json` | Nome, ícones, associação com `.md`, DMG, instalador, atualizador |
 | `ui/` | Tela: `index.html`, `app.css`, `app.js` (sumário, busca, cores no código) |
 | `tools/` | Geradores do ícone e do fundo do DMG (Swift, só Mac) |
+| `docs/` | Logo e prints usados neste README |
 | `publicar.sh` | Publica uma versão nova |
 
 ## Privacidade e segurança
