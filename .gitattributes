@@ -1,0 +1,5 @@
+# Barra de linguagens do GitHub: conta só o código Rust.
+# A tela (ui/), os geradores de imagem (tools/) e o script de publicação ficam de fora.
+ui/** linguist-detectable=false
+tools/** linguist-detectable=false
+*.sh linguist-detectable=false

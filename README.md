@@ -120,6 +120,8 @@ O script atualiza o número da versão, faz o commit, cria a tag `v2.1.0` e envi
 
 O texto entre aspas aparece como "Novidades" no aviso de atualização.
 
+**Build de teste:** use um número com hífen, por exemplo `./publicar.sh 2.1.0-beta.1 "notas"`. A Release sai marcada como pré-lançamento: os instaladores ficam disponíveis para baixar, mas ela não conta como "última versão", então nenhum app instalado recebe aviso de atualização. Quando a versão final (`2.1.0`) sair, quem instalou o beta recebe a atualização normalmente.
+
 A cada envio de código, o workflow [Verificar](.github/workflows/verificar.yml) roda os testes e compila nos dois sistemas, sem publicar nada. O instalador fica em **Actions > (execução) > Artifacts** por 14 dias, para testar antes de lançar.
 
 ### Chave das atualizações

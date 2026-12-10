@@ -25,7 +25,11 @@ jobs:
           git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
           NOTAS="$(git tag -l --format='%(contents)' "$GITHUB_REF_NAME")"
           [ -z "$NOTAS" ] && NOTAS="Leitor Markdown ${GITHUB_REF_NAME#v}"
-          gh release create "$GITHUB_REF_NAME" --title "Leitor Markdown ${GITHUB_REF_NAME#v}" --notes "$NOTAS"
+          # Tag com hífen (ex.: v2.0.0-beta.1) vira pré-lançamento: fica para baixar,
+          # mas não é a "última versão", então nenhum app instalado recebe aviso de atualização.
+          EXTRA=""
+          case "$GITHUB_REF_NAME" in *-*) EXTRA="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" --title "Leitor Markdown ${GITHUB_REF_NAME#v}" --notes "$NOTAS" $EXTRA
           echo "id=$(gh release view "$GITHUB_REF_NAME" --json databaseId -q .databaseId)" >> "$GITHUB_OUTPUT"
 
   compilar:

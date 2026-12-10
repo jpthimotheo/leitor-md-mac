@@ -1,5 +1,6 @@
 #!/bin/zsh
 # Publica uma versão nova: ./publicar.sh 2.1.0 "O que mudou nesta versão"
+# Build de teste (pré-lançamento, sem aviso de atualização): ./publicar.sh 2.1.0-beta.1 "notas"
 # Atualiza o número da versão, faz commit, cria a tag e envia ao GitHub.
 # O GitHub Actions compila para Mac e Windows e cria a Release; os apps instalados avisam da atualização.
 set -euo pipefail
@@ -7,7 +8,7 @@ cd "$(dirname "$0")"
 
 VERSAO="${1:-}"
 NOTAS="${2:-}"
-if [[ ! "$VERSAO" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+if [[ ! "$VERSAO" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
   echo "Uso: ./publicar.sh 2.1.0 \"O que mudou nesta versão\""
   exit 1
 fi
