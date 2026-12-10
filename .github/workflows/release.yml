@@ -1,5 +1,7 @@
-# Ao enviar uma tag de versão (ex.: v2.1.0), compila o app para Mac e Windows e publica a Release.
-# Os apps instalados encontram a Release (latest.json) e oferecem a atualização.
+# Ao enviar uma tag de versão (ex.: v2.1.0), cria a Release como RASCUNHO e compila o Windows.
+# A parte do Mac é compilada no Mac de quem publica: o ./publicar.sh sobe os arquivos do Mac,
+# junta tudo no latest.json e só então tira a Release do rascunho. Enquanto é rascunho,
+# nenhum app instalado vê a versão nova.
 name: Publicar versão
 
 on:
@@ -29,7 +31,7 @@ jobs:
           # mas não é a "última versão", então nenhum app instalado recebe aviso de atualização.
           EXTRA=""
           case "$GITHUB_REF_NAME" in *-*) EXTRA="--prerelease" ;; esac
-          gh release create "$GITHUB_REF_NAME" --title "Leitor Markdown ${GITHUB_REF_NAME#v}" --notes "$NOTAS" $EXTRA
+          gh release create "$GITHUB_REF_NAME" --title "Leitor Markdown ${GITHUB_REF_NAME#v}" --notes "$NOTAS" --draft $EXTRA
           echo "id=$(gh release view "$GITHUB_REF_NAME" --json databaseId -q .databaseId)" >> "$GITHUB_OUTPUT"
 
   compilar:
@@ -38,9 +40,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - plataforma: macos-15
-            args: --target universal-apple-darwin
-            alvos: aarch64-apple-darwin,x86_64-apple-darwin
           - plataforma: windows-latest
             args: ""
             alvos: ""
@@ -82,14 +81,3 @@ jobs:
         with:
           releaseId: ${{ needs.criar-release.outputs.id }}
           args: ${{ matrix.args }}
-
-      # Quem ainda usa a versão 1.x (Swift) se atualiza por um .zip com o .app dentro.
-      - name: Enviar .zip compatível com a versão 1.x
-        if: runner.os == 'macOS'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          APP="src-tauri/target/universal-apple-darwin/release/bundle/macos/Leitor Markdown.app"
-          codesign --verify --deep --strict "$APP"
-          ditto -c -k --sequesterRsrc --keepParent "$APP" Leitor-Markdown-mac.zip
-          gh release upload "$GITHUB_REF_NAME" Leitor-Markdown-mac.zip --clobber

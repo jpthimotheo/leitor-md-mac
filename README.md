@@ -109,7 +109,16 @@ No Mac, para gerar o app universal (chip Apple e Intel), instale os dois alvos (
 ./publicar.sh 2.1.0 "O que mudou nesta versão"
 ```
 
-O script atualiza o número da versão, faz o commit, cria a tag `v2.1.0` e envia ao GitHub. O workflow [Publicar versão](.github/workflows/release.yml) compila no Mac e no Windows e publica a Release com:
+Rode **num Mac**. O script:
+
+1. atualiza o número da versão e **compila o app do Mac na sua máquina** (universal: chip Apple e Intel);
+2. faz o commit, cria a tag `v2.1.0` e envia ao GitHub. O workflow [Publicar versão](.github/workflows/release.yml) cria a Release como rascunho e **compila o Windows no GitHub Actions**;
+3. espera o Windows terminar, sobe os arquivos do Mac e junta os dois no `latest.json`;
+4. tira a Release do rascunho. Só nesse momento os apps instalados enxergam a versão nova.
+
+O Mac é compilado localmente porque a fila de computadores Mac do GitHub costuma ser longa e às vezes desiste sem compilar. Precisa da chave das atualizações em `~/.tauri/leitor-markdown.key` e do `gh` logado na conta dona do repositório.
+
+A Release fica com:
 
 | Arquivo | Para quê |
 |---|---|
