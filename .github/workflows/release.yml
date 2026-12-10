@@ -1,0 +1,44 @@
+# Ao enviar uma tag de versão (ex.: v1.2), compila o app e publica a Release com o .zip.
+# Os apps já instalados encontram essa Release e oferecem a atualização.
+name: Publicar versão
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ajustar número da versão
+        run: |
+          VERSAO="${GITHUB_REF_NAME#v}"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSAO" Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $GITHUB_RUN_NUMBER" Info.plist
+          echo "VERSAO=$VERSAO" >> "$GITHUB_ENV"
+
+      - name: Compilar
+        run: ./build.sh --sem-instalar
+
+      - name: Gerar o .zip
+        run: ditto -c -k --sequesterRsrc --keepParent "build/Leitor Markdown.app" "Leitor Markdown.zip"
+
+      - name: Publicar a Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          NOTAS="$(git tag -l --format='%(contents)' "$GITHUB_REF_NAME")"
+          if [ -n "$NOTAS" ]; then
+            gh release create "$GITHUB_REF_NAME" "Leitor Markdown.zip" \
+              --title "Leitor Markdown $VERSAO" --notes "$NOTAS"
+          else
+            gh release create "$GITHUB_REF_NAME" "Leitor Markdown.zip" \
+              --title "Leitor Markdown $VERSAO" --generate-notes
+          fi
