@@ -150,6 +150,7 @@
         const s = document.createElement("span");
         s.className = "sep";
         s.textContent = "/";
+        s.setAttribute("data-tauri-drag-region", "");
         nav.appendChild(s);
       }
       if (m.caminho) {
@@ -163,6 +164,7 @@
         const s = document.createElement("span");
         s.textContent = m.nome;
         if (i === doc.migalhas.length - 1) s.className = "atual";
+        s.setAttribute("data-tauri-drag-region", "");
         nav.appendChild(s);
       }
     });

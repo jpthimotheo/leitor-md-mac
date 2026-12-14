@@ -35,6 +35,7 @@ body {
   position: sticky; top: 0; z-index: 5; background: var(--fundo);
   border-bottom: 1px solid var(--borda); padding: 12px 22px;
   font-size: 14px; color: var(--texto3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  -webkit-user-select: none; user-select: none;
 }
 .breadcrumb a { color: inherit; text-decoration: none; }
 .breadcrumb a:hover { color: var(--texto); text-decoration: underline; }

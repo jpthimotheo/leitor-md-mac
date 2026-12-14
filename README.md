@@ -149,6 +149,7 @@ As atualizações são assinadas com uma chave privada que fica **fora do reposi
 | `tools/` | Geradores do ícone e do fundo do DMG (Swift, só Mac) |
 | `docs/` | Logo e prints usados neste README |
 | `publicar.sh` | Publica uma versão nova |
+| `CHANGELOG.md` | Novidades de cada versão |
 
 ## Privacidade e segurança
 
